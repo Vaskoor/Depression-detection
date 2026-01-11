@@ -1,0 +1,11 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Mood Journal</h2>
+<p>Streak: {{ streak }} days. Weekly trend: {{ trend }}.</p>
+<ul>
+  {% for e in entries %}
+  <li>{{ e.entry_date }} — score {{ e.mood_score }} — {{ e.body|truncatewords:24 }}</li>
+  {% endfor %}
+</ul>
+{% endblock %}
