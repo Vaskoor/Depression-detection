@@ -1,0 +1,66 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}MindScan{% endblock %} — Depression Detection System</title>
+  <meta name="description" content="MindScan: A clinically-informed depression self-evaluation tool using AI quiz analysis and facial emotion detection.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+  <!-- ── Navbar ─────────────────────────────────────────────────────────── -->
+  <nav class="navbar">
+    <a href="{% url 'accounts:landing' %}" class="navbar-brand">
+      🧠 Mind<span>Scan</span>
+    </a>
+    <ul class="navbar-nav">
+      {% if user.is_authenticated %}
+        <li><a href="{% url 'accounts:dashboard' %}">Dashboard</a></li>
+        <li><a href="{% url 'quiz:intro' %}">Take Quiz</a></li>
+        <li><a href="{% url 'clinics:map' %}">Find Clinics</a></li>
+        <li><a href="{% url 'results:history' %}">History</a></li>
+        <li>
+          <a href="{% url 'accounts:logout' %}" class="btn btn-outline btn-sm">Logout</a>
+        </li>
+      {% else %}
+        <li><a href="{% url 'accounts:login' %}">Login</a></li>
+        <li><a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Get Started</a></li>
+      {% endif %}
+    </ul>
+  </nav>
+
+  <!-- ── Messages ──────────────────────────────────────────────────────── -->
+  {% if messages %}
+    <div class="container" style="margin-top:1rem;">
+      {% for message in messages %}
+        <div class="alert alert-{{ message.tags|default:'info' }}">{{ message }}</div>
+      {% endfor %}
+    </div>
+  {% endif %}
+
+  <!-- ── Main Content ──────────────────────────────────────────────────── -->
+  <main>
+    {% block content %}{% endblock %}
+  </main>
+
+  <!-- ── Footer ────────────────────────────────────────────────────────── -->
+  <footer>
+    <p class="disclaimer">
+      ⚠️  <strong>Medical Disclaimer:</strong> MindScan is a self-evaluation tool only and does
+      <em>not</em> constitute a clinical diagnosis. Always consult a licensed mental health
+      professional for diagnosis and treatment.
+    </p>
+    <p>© {% now "Y" %} MindScan &nbsp;|&nbsp;
+      <a href="#" style="color:#9CA3AF;">Privacy Policy</a> &nbsp;|&nbsp;
+      <a href="#" style="color:#9CA3AF;">Terms of Use</a>
+    </p>
+  </footer>
+
+  {% block extra_js %}{% endblock %}
+</body>
+</html>

@@ -1,0 +1,73 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Find Nearby Clinics{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+  <div class="container">
+    <h1 class="section-title">Find Psychiatric Clinics Near You</h1>
+    <p class="section-subtitle">Locate licensed mental health professionals in your area.</p>
+
+    <div style="display:grid; grid-template-columns:1fr 380px; gap:1.5rem; align-items:start;">
+
+      <!-- Map -->
+      <div>
+        <div id="map"></div>
+      </div>
+
+      <!-- Sidebar -->
+      <div>
+        <div class="card">
+          <div class="card-header">Nearby Clinics</div>
+          <div class="card-body" style="padding:1rem;">
+            <div id="clinic-loading" style="display:none;text-align:center;padding:1rem;">
+              <div class="spinner" style="width:28px;height:28px;margin:0 auto;"></div>
+              <p style="font-size:0.85rem;color:var(--grey-500);margin-top:0.5rem;">Locating clinics…</p>
+            </div>
+            <div id="clinic-list" class="clinic-list"></div>
+          </div>
+        </div>
+
+        <div class="alert alert-info" style="margin-top:1rem;font-size:0.85rem;">
+          📍 Allow location access for accurate results.
+          Results are within a 15 km radius.
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/clinics.js' %}"></script>
+{% if GOOGLE_MAPS_API_KEY %}
+  <script async defer
+    src="https://maps.googleapis.com/maps/api/js?key={{ GOOGLE_MAPS_API_KEY }}&callback=initMap">
+  </script>
+{% else %}
+  <script>
+    // Fallback: load OpenLayers/Leaflet or show static message
+    document.getElementById('map').style.cssText =
+      'display:flex;align-items:center;justify-content:center;background:#F3F4F6;border-radius:12px;';
+    document.getElementById('map').innerHTML =
+      '<p style="color:#6B7280;text-align:center;">Add GOOGLE_MAPS_API_KEY to .env to enable the interactive map.<br>' +
+      'Clinic results will still appear in the sidebar below.</p>';
+
+    // Still fetch clinics list (no map)
+    if (navigator.geolocation) {
+      navigator.geolocation.getCurrentPosition(pos => {
+        fetch(`/api/clinics/nearby/?lat=${pos.coords.latitude}&lng=${pos.coords.longitude}`)
+          .then(r => r.json()).then(data => {
+            const list = document.getElementById('clinic-list');
+            (data.clinics || []).forEach((c, i) => {
+              const el = document.createElement('div');
+              el.className = 'clinic-item';
+              el.innerHTML = `<div><h4>${i+1}. ${c.name}</h4><p>${c.address}</p></div><div class="clinic-dist">${c.distance} km</div>`;
+              list.appendChild(el);
+            });
+          });
+      });
+    }
+  </script>
+{% endif %}
+{% endblock %}

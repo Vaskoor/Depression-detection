@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Assessment History{% endblock %}
+{% block content %}
+<div class="page-wrapper">
+  <div class="container">
+    <h1 class="section-title">Assessment History</h1>
+    <p class="section-subtitle">All your past MindScan assessments</p>
+
+    {% if results %}
+      <div class="card">
+        <div class="card-body" style="padding:0;">
+          <table style="width:100%;border-collapse:collapse;">
+            <thead>
+              <tr style="background:var(--grey-100);border-bottom:1px solid var(--grey-300);">
+                <th style="padding:1rem;text-align:left;font-size:0.85rem;color:var(--grey-500);">Date</th>
+                <th style="padding:1rem;text-align:left;font-size:0.85rem;color:var(--grey-500);">Diagnosis</th>
+                <th style="padding:1rem;text-align:left;font-size:0.85rem;color:var(--grey-500);">Severity</th>
+                <th style="padding:1rem;text-align:left;font-size:0.85rem;color:var(--grey-500);">Score</th>
+                <th style="padding:1rem;text-align:left;font-size:0.85rem;color:var(--grey-500);">Video</th>
+                <th style="padding:1rem;"></th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for result in results %}
+                <tr style="border-bottom:1px solid var(--grey-100);">
+                  <td style="padding:1rem;font-size:0.9rem;">{{ result.created_at|date:"M d, Y H:i" }}</td>
+                  <td style="padding:1rem;"><span class="badge badge-primary">{{ result.get_combined_diagnosis_display }}</span></td>
+                  <td style="padding:1rem;">
+                    <span class="badge {% if result.severity == 'severe' %}badge-danger{% elif result.severity == 'moderate' %}badge-warning{% elif result.severity == 'mild' %}badge-accent{% else %}badge-neutral{% endif %}">
+                      {{ result.severity|title }}
+                    </span>
+                  </td>
+                  <td style="padding:1rem;font-size:0.9rem;color:var(--grey-500);">{{ result.severity_score|floatformat:2 }}</td>
+                  <td style="padding:1rem;font-size:0.9rem;">{% if result.video_analysis %}✅{% else %}—{% endif %}</td>
+                  <td style="padding:1rem;"><a href="{% url 'results:result' %}?quiz_id={{ result.quiz_response_id }}" class="btn btn-sm btn-outline">View</a></td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    {% else %}
+      <div style="text-align:center;padding:4rem;">
+        <p style="font-size:1.1rem;color:var(--grey-500);">No assessments yet.</p>
+        <a href="{% url 'quiz:intro' %}" class="btn btn-primary" style="margin-top:1rem;">Take Your First Assessment</a>
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

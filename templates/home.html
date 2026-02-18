@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+{% block title %}Home{% endblock %}
+
+{% block content %}
+
+<!-- ── Hero ─────────────────────────────────────────────────────────────── -->
+<section class="hero">
+  <h1>Understand Your Mental Health<br>With AI-Powered Analysis</h1>
+  <p>
+    MindScan combines an evidence-based quiz with real-time facial emotion detection
+    to give you personalised insights — and connects you to nearby psychiatrists.
+  </p>
+  <div class="hero-buttons">
+    <a href="{% url 'accounts:register' %}" class="btn btn-accent btn-lg">Start Free Assessment</a>
+    <a href="#how-it-works" class="btn btn-outline btn-lg" style="border-color:rgba(255,255,255,0.6);color:#fff;">
+      How It Works
+    </a>
+  </div>
+</section>
+
+<!-- ── Features ──────────────────────────────────────────────────────────── -->
+<section style="padding: 4rem 0; background: #fff;">
+  <div class="container">
+    <h2 class="section-title" style="text-align:center;">Why MindScan?</h2>
+    <p class="section-subtitle" style="text-align:center;">A multi-modal approach for accurate self-evaluation</p>
+    <div class="features-grid">
+      <div class="feature-card">
+        <div class="feature-icon">📋</div>
+        <h3>20-Question Screening Quiz</h3>
+        <p>Clinically-informed questions covering anxiety, PTSD, and bipolar indicators, scored by a Naive Bayes classifier.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🎥</div>
+        <h3>Facial Emotion Detection</h3>
+        <p>Speak freely for 60 seconds while our CNN analyses your facial expressions in real-time.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🧠</div>
+        <h3>Combined AI Diagnosis</h3>
+        <p>Both signals are fused to produce a comprehensive depression type and severity assessment.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📍</div>
+        <h3>Find Nearby Psychiatrists</h3>
+        <p>Automatically locate licensed mental health professionals and clinics near you.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">🔒</div>
+        <h3>Private & Secure</h3>
+        <p>Your data is stored securely and never shared. Video files are analysed and can be deleted on request.</p>
+      </div>
+      <div class="feature-card">
+        <div class="feature-icon">📊</div>
+        <h3>Track Over Time</h3>
+        <p>View your assessment history to monitor your mental health journey and share with your therapist.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ── How It Works ───────────────────────────────────────────────────────── -->
+<section id="how-it-works" style="padding: 4rem 0; background: #F9FAFB;">
+  <div class="container container-sm">
+    <h2 class="section-title" style="text-align:center;">How It Works</h2>
+    <p class="section-subtitle" style="text-align:center;">Four simple steps to your personalised report</p>
+
+    <div style="display:flex; flex-direction:column; gap:1.5rem; margin-top:2rem;">
+      {% for step in steps %}
+        <div style="display:flex; gap:1.5rem; align-items:flex-start;">
+          <div style="width:48px;height:48px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;font-size:1.1rem;flex-shrink:0;">{{ forloop.counter }}</div>
+          <div>
+            <h3 style="font-size:1.05rem;font-weight:700;margin-bottom:0.25rem;">{{ step.title }}</h3>
+            <p style="color:var(--grey-500);font-size:0.93rem;">{{ step.desc }}</p>
+          </div>
+        </div>
+      {% empty %}
+        {% for step in "1234" %}{% endfor %}
+        <div style="display:flex; gap:1.5rem; align-items:flex-start;">
+          <div style="width:48px;height:48px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;">1</div>
+          <div><h3 style="font-size:1.05rem;font-weight:700;">Create a free account</h3><p style="color:var(--grey-500);font-size:0.93rem;">Quick registration — no credit card required.</p></div>
+        </div>
+        <div style="display:flex; gap:1.5rem; align-items:flex-start;">
+          <div style="width:48px;height:48px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;">2</div>
+          <div><h3 style="font-size:1.05rem;font-weight:700;">Complete the 20-question quiz</h3><p style="color:var(--grey-500);font-size:0.93rem;">Takes about 5 minutes. Answer honestly for best results.</p></div>
+        </div>
+        <div style="display:flex; gap:1.5rem; align-items:flex-start;">
+          <div style="width:48px;height:48px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;">3</div>
+          <div><h3 style="font-size:1.05rem;font-weight:700;">Record your 60-second video</h3><p style="color:var(--grey-500);font-size:0.93rem;">Talk about your day while our AI analyses your facial expressions.</p></div>
+        </div>
+        <div style="display:flex; gap:1.5rem; align-items:flex-start;">
+          <div style="width:48px;height:48px;border-radius:50%;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;flex-shrink:0;">4</div>
+          <div><h3 style="font-size:1.05rem;font-weight:700;">Receive your personalised report</h3><p style="color:var(--grey-500);font-size:0.93rem;">View your diagnosis, severity, recommendations, and nearby clinics.</p></div>
+        </div>
+      {% endfor %}
+    </div>
+
+    <div style="text-align:center; margin-top:3rem;">
+      <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-lg">Begin My Assessment →</a>
+    </div>
+  </div>
+</section>
+
+{% endblock %}

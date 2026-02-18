@@ -1,0 +1,164 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Your Assessment Results{% endblock %}
+
+{% block extra_css %}
+<style>
+  canvas { max-height: 240px; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+  <div class="container">
+
+    <!-- Step indicator -->
+    <div class="steps">
+      <div class="step done"><div class="step-dot">✓</div><div class="step-label">Quiz</div></div>
+      <div class="step done"><div class="step-dot">✓</div><div class="step-label">Video</div></div>
+      <div class="step active"><div class="step-dot">3</div><div class="step-label">Results</div></div>
+    </div>
+
+    <!-- ── Crisis Banner ──────────────────────────────────────────────────── -->
+    {% if crisis %}
+    <div class="alert-crisis" style="margin-bottom:2rem;">
+      <h4>⚠️  Your Safety Matters</h4>
+      <p>Your responses indicate you may be experiencing thoughts of self-harm.
+         Immediate support is available:</p>
+      <ul style="margin-top:0.75rem;padding-left:1.25rem;line-height:2;">
+        {% for r in crisis_resources %}
+          <li><strong>{{ r.name }}</strong> — {{ r.contact }}</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <!-- ── Diagnosis Hero ─────────────────────────────────────────────────── -->
+    <div class="result-hero {% if 'anxiety' in result.combined_diagnosis %}anxiety{% elif 'ptsd' in result.combined_diagnosis %}ptsd{% elif 'bipolar' in result.combined_diagnosis %}bipolar{% else %}none{% endif %}">
+      <p style="font-size:0.85rem;font-weight:700;letter-spacing:0.06em;text-transform:uppercase;opacity:0.6;margin-bottom:0.5rem;">Assessment Result</p>
+      <div class="result-diagnosis">{{ result.get_combined_diagnosis_display }}</div>
+      <div class="result-severity">
+        Severity: <strong>{{ result.severity|title }}</strong>
+        &nbsp;·&nbsp; Score: {{ severity_percent }}%
+      </div>
+      <div class="severity-bar-wrapper">
+        <div class="progress-bar-bg" style="margin-top:0.75rem;">
+          <div class="progress-bar-fill" style="width: {{ severity_percent }}%;"></div>
+        </div>
+      </div>
+      <div style="margin-top:1.5rem;display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;">
+        <a href="{% url 'clinics:map' %}" class="btn btn-primary">📍 Find Clinics Near Me</a>
+        <a href="{% url 'quiz:intro' %}" class="btn btn-outline">📋 Retake Assessment</a>
+      </div>
+    </div>
+
+    <!-- ── Charts + Breakdown ─────────────────────────────────────────────── -->
+    <div class="result-grid">
+
+      <!-- Quiz Probabilities -->
+      <div class="card">
+        <div class="card-header">Quiz Analysis — Depression Type Probabilities</div>
+        <div class="card-body">
+          <canvas id="probChart"></canvas>
+          <p style="text-align:center;color:var(--grey-500);font-size:0.82rem;margin-top:0.75rem;">
+            Naive Bayes confidence: <strong>{{ quiz_response.confidence_score|floatformat:0 }}%</strong>
+          </p>
+        </div>
+      </div>
+
+      <!-- Emotion Timeline -->
+      <div class="card">
+        <div class="card-header">
+          Video Analysis — Facial Emotion Distribution
+          {% if not video_analysis %}<span class="badge badge-neutral" style="float:right;">No video</span>{% endif %}
+        </div>
+        <div class="card-body">
+          {% if video_analysis %}
+            <canvas id="emotionChart"></canvas>
+            <p style="text-align:center;color:var(--grey-500);font-size:0.82rem;margin-top:0.75rem;">
+              Dominant: <strong>{{ video_analysis.dominant_emotion }}</strong>
+              &nbsp;·&nbsp; Frames analysed: {{ video_analysis.frames_processed }}
+            </p>
+          {% else %}
+            <div style="display:flex;align-items:center;justify-content:center;height:200px;color:var(--grey-500);">
+              Video analysis was not completed
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- ── Recommendations ────────────────────────────────────────────────── -->
+    <div class="card" style="margin-bottom:2rem;">
+      <div class="card-header">Personalised Recommendations</div>
+      <div class="card-body">
+        <ul class="recommendation-list">
+          {% for rec in result.recommendations %}
+            <li>{{ rec }}</li>
+          {% endfor %}
+        </ul>
+      </div>
+    </div>
+
+    <!-- ── Disclaimer ─────────────────────────────────────────────────────── -->
+    <div class="alert alert-warning">
+      <strong>Medical Disclaimer:</strong> These results are for informational purposes only
+      and do not constitute a clinical diagnosis. Please consult a licensed mental health
+      professional for a proper evaluation and treatment plan.
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<script>
+  const probData    = {{ prob_data|safe }};
+  const emotionData = {{ emotion_data|safe }};
+
+  // ── Quiz probabilities doughnut chart ────────────────────────────────────
+  new Chart(document.getElementById('probChart'), {
+    type: 'doughnut',
+    data: {
+      labels: Object.keys(probData).map(k => k.charAt(0).toUpperCase() + k.slice(1)),
+      datasets: [{
+        data: Object.values(probData).map(v => Math.round(v * 100)),
+        backgroundColor: ['#3B6FE0','#F59E0B','#8B5CF6','#10B981'],
+        borderWidth: 2, borderColor: '#fff',
+      }],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: {
+        legend: { position: 'bottom', labels: { padding: 16, font: { size: 12 } } },
+        tooltip: { callbacks: { label: ctx => ` ${ctx.parsed}%` } },
+      },
+    },
+  });
+
+  // ── Facial emotion bar chart ──────────────────────────────────────────────
+  {% if video_analysis %}
+  new Chart(document.getElementById('emotionChart'), {
+    type: 'bar',
+    data: {
+      labels: Object.keys(emotionData),
+      datasets: [{
+        label: 'Frames detected',
+        data: Object.values(emotionData),
+        backgroundColor: ['#EF4444','#8B5CF6','#F59E0B','#10B981','#3B6FE0','#EC4899','#6B7280'],
+        borderRadius: 6,
+      }],
+    },
+    options: {
+      responsive: true, maintainAspectRatio: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, grid: { color: '#F3F4F6' } },
+        x: { grid: { display: false } },
+      },
+    },
+  });
+  {% endif %}
+</script>
+{% endblock %}

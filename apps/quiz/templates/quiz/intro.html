@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Quiz Introduction{% endblock %}
+{% block content %}
+<div class="page-wrapper">
+  <div class="container container-sm">
+
+    <!-- Step indicator -->
+    <div class="steps">
+      <div class="step active"><div class="step-dot">1</div><div class="step-label">Quiz</div></div>
+      <div class="step"><div class="step-dot">2</div><div class="step-label">Video</div></div>
+      <div class="step"><div class="step-dot">3</div><div class="step-label">Results</div></div>
+    </div>
+
+    <div class="card">
+      <div class="card-body" style="text-align:center; padding:3rem;">
+        <div style="font-size:4rem; margin-bottom:1rem;">📋</div>
+        <h1 class="section-title">Depression Screening Quiz</h1>
+        <p style="color:var(--grey-500); max-width:500px; margin:0 auto 2rem;">
+          This 20-question quiz is the first step in your assessment. It typically takes
+          <strong>3–5 minutes</strong>. Please answer every question as honestly as you can
+          — there are no right or wrong answers.
+        </p>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:1rem; text-align:left; margin-bottom:2.5rem;">
+          <div style="background:var(--grey-100);padding:1rem;border-radius:var(--radius-sm);">
+            <strong>⏱ Time</strong><br><span style="color:var(--grey-500);font-size:0.9rem;">3–5 minutes</span>
+          </div>
+          <div style="background:var(--grey-100);padding:1rem;border-radius:var(--radius-sm);">
+            <strong>❓ Questions</strong><br><span style="color:var(--grey-500);font-size:0.9rem;">20 questions</span>
+          </div>
+          <div style="background:var(--grey-100);padding:1rem;border-radius:var(--radius-sm);">
+            <strong>🔒 Privacy</strong><br><span style="color:var(--grey-500);font-size:0.9rem;">Secure & confidential</span>
+          </div>
+          <div style="background:var(--grey-100);padding:1rem;border-radius:var(--radius-sm);">
+            <strong>🧠 AI Analysis</strong><br><span style="color:var(--grey-500);font-size:0.9rem;">Naive Bayes classifier</span>
+          </div>
+        </div>
+
+        <div class="alert alert-warning" style="text-align:left; margin-bottom:2rem;">
+          <strong>Important:</strong> This quiz is a self-evaluation tool and does <em>not</em> replace
+          a professional diagnosis. If you are in crisis, please contact a mental health professional
+          or call a helpline immediately.
+        </div>
+
+        <a href="{% url 'quiz:form' %}" class="btn btn-primary btn-lg">Start Quiz →</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

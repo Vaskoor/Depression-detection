@@ -1,0 +1,120 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Depression Screening Quiz{% endblock %}
+{% block extra_css %}
+<style>
+  .shake { animation: shake 0.4s ease; }
+  @keyframes shake {
+    0%,100% { transform: translateX(0); }
+    20%,60%  { transform: translateX(-8px); }
+    40%,80%  { transform: translateX(8px); }
+  }
+  #loading-overlay {
+    display: none; position: fixed; inset: 0;
+    background: rgba(255,255,255,0.9); z-index: 999;
+    flex-direction: column; align-items: center; justify-content: center;
+  }
+  .modal-backdrop {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5); z-index: 998;
+    align-items: center; justify-content: center;
+  }
+  .modal-backdrop.active { display: flex; }
+  .modal-box {
+    background: #fff; border-radius: 16px; padding: 2rem;
+    max-width: 520px; width: 90%; box-shadow: 0 20px 60px rgba(0,0,0,0.2);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+  <div class="quiz-container container">
+
+    <!-- Header -->
+    <div style="text-align:center; margin-bottom:2rem;">
+      <h1 class="section-title">Depression Screening Quiz</h1>
+      <p class="section-subtitle">Answer all {{ total_questions }} questions honestly. There are no right or wrong answers.</p>
+    </div>
+
+    <!-- Step indicator -->
+    <div class="steps" id="step-nav">
+      <div class="step active" id="step-1"><div class="step-dot">1</div><div class="step-label">Quiz</div></div>
+      <div class="step"        id="step-2"><div class="step-dot">2</div><div class="step-label">Video</div></div>
+      <div class="step"        id="step-3"><div class="step-dot">3</div><div class="step-label">Results</div></div>
+    </div>
+
+    <!-- Progress Bar -->
+    <div class="progress-wrapper">
+      <div class="progress-label">
+        <span id="progress-label">Question 1 of {{ total_questions }}</span>
+        <span id="progress-count">0%</span>
+      </div>
+      <div class="progress-bar-bg">
+        <div class="progress-bar-fill" id="progress-fill" style="width:5%;"></div>
+      </div>
+    </div>
+
+    <!-- Questions -->
+    {% for q in questions %}
+      <div class="question-card {% if forloop.first %}active{% endif %}" id="q-{{ q.id }}">
+        <div class="question-number">Question {{ q.id }} of {{ total_questions }} &nbsp;·&nbsp; {{ q.category }}</div>
+        <div class="question-text">{{ q.text }}</div>
+        <div class="question-hint">{{ q.hint }}</div>
+
+        {% if q.crisis %}<div class="alert alert-warning" style="margin-bottom:1rem;">🔒 Your response to this question is completely confidential and will not be shared.</div>{% endif %}
+
+        <ul class="choice-list">
+          {% for val, label in q.choices %}
+            <li class="choice-item">
+              <input type="radio" name="q{{ q.id }}" id="q{{ q.id }}_{{ val }}" value="{{ val }}">
+              <label for="q{{ q.id }}_{{ val }}">
+                <span class="choice-dot"></span>
+                <span>{{ label }}</span>
+              </label>
+            </li>
+          {% endfor %}
+        </ul>
+        
+      </div>
+    {% endfor %}
+
+    <!-- Global nav buttons (outside cards — controlled by JS) -->
+    <div class="quiz-nav-global" style="margin-top: 2rem; display: flex; justify-content: center; gap: 1rem;">
+    <button class="btn btn-outline" id="btn-prev" style="display: none;">← Previous</button>
+    <button class="btn btn-primary" id="btn-next">Next →</button>
+    <button class="btn btn-accent btn-lg" id="btn-submit" style="display: none;">Submit Quiz ✓</button>
+    </div>
+
+  </div>
+</div>
+
+<!-- ── Crisis Modal ─────────────────────────────────────────────────────── -->
+<div class="modal-backdrop" id="crisis-modal">
+  <div class="modal-box">
+    <h2 style="color:var(--danger);margin-bottom:1rem;">⚠️ We Care About Your Safety</h2>
+    <p>Your response suggests you may be experiencing thoughts of self-harm or suicide. Please know that help is available right now.</p>
+    <ul style="margin:1rem 0 1.5rem;padding-left:1.5rem;line-height:2;">
+      <li><strong>988 Suicide & Crisis Lifeline</strong> — Call or text 988 (US)</li>
+      <li><strong>Crisis Text Line</strong> — Text HOME to 741741</li>
+      <li><strong>Samaritans (UK)</strong> — 116 123</li>
+    </ul>
+    <p style="font-size:0.9rem;color:var(--grey-500);margin-bottom:1.5rem;">If you are in immediate danger, please call emergency services (911 / 999 / 112).</p>
+    <div style="display:flex;gap:1rem;flex-wrap:wrap;">
+      <button onclick="continuAfterCrisis()" class="btn btn-outline">I am safe — continue to results</button>
+      <a href="https://988lifeline.org" target="_blank" class="btn btn-danger">Get Help Now</a>
+    </div>
+  </div>
+</div>
+
+<!-- ── Loading Overlay ──────────────────────────────────────────────────── -->
+<div id="loading-overlay">
+  <div class="spinner"></div>
+  <p style="margin-top:1rem;font-weight:600;color:var(--grey-700);">Analysing your responses…</p>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/quiz.js' %}"></script>
+{% endblock %}

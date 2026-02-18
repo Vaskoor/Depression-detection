@@ -1,0 +1,75 @@
+{% extends 'base.html' %}
+{% load static %}
+{% block title %}Video Recording{% endblock %}
+
+{% block content %}
+<div class="page-wrapper">
+  <div class="container container-sm">
+
+    <!-- Step indicator -->
+    <div class="steps">
+      <div class="step done"><div class="step-dot">✓</div><div class="step-label">Quiz</div></div>
+      <div class="step active"><div class="step-dot">2</div><div class="step-label">Video</div></div>
+      <div class="step"><div class="step-dot">3</div><div class="step-label">Results</div></div>
+    </div>
+
+    <h1 class="section-title" style="text-align:center;">60-Second Facial Analysis</h1>
+    <p class="section-subtitle" style="text-align:center;">
+      Speak freely for 60 seconds while our AI analyses your facial expressions.
+      You can talk about your day, how you've been feeling, or anything at all.
+    </p>
+
+    <!-- Permission error -->
+    <div id="perm-error" class="alert alert-danger" style="display:none;"></div>
+
+    <!-- Video preview -->
+    <div class="video-wrapper" style="margin-bottom:1.5rem;">
+      <video id="preview" autoplay muted playsinline></video>
+      <div class="recording-indicator" id="rec-indicator">
+        <div class="rec-dot"></div> REC
+      </div>
+      <div class="timer-overlay" id="timer" style="display:none;">01:00</div>
+    </div>
+
+    <!-- Prompts to speak about -->
+    <div class="card" style="margin-bottom:1.5rem;">
+      <div class="card-body">
+        <strong>💡 What to talk about:</strong>
+        <ul style="margin-top:0.75rem;padding-left:1.25rem;color:var(--grey-700);line-height:2;">
+          <li>How you've been feeling lately</li>
+          <li>Something that happened recently — good or bad</li>
+          <li>Your current work or daily life situation</li>
+          <li>Anything on your mind — there's no wrong answer</li>
+        </ul>
+      </div>
+    </div>
+
+    <!-- Status message -->
+    <div id="status-msg" class="alert alert-info" style="display:none;"></div>
+
+    <!-- Action buttons -->
+    <div style="display:flex; gap:1rem; justify-content:center; flex-wrap:wrap;">
+      <button id="btn-start" class="btn btn-primary btn-lg" disabled>
+        🎥 Start Recording
+      </button>
+      <button id="btn-stop" class="btn btn-danger btn-lg" style="display:none;">
+        ⏹ Stop Recording
+      </button>
+    </div>
+
+    <div style="text-align:center; margin-top:1.5rem;">
+      <button id="btn-skip" class="btn btn-outline btn-sm">
+        Skip video analysis →
+      </button>
+      <p style="color:var(--grey-500);font-size:0.82rem;margin-top:0.5rem;">
+        Skipping will reduce assessment accuracy. The video is processed locally.
+      </p>
+    </div>
+
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'js/recorder.js' %}"></script>
+{% endblock %}
