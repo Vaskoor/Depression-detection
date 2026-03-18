@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-03-18
+
+- fix: journal score clamps to the -10..10 range
+
 ## 2026-01-23
 
 - feat: rank-based ROC-AUC without numpy
