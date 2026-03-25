@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-03-25
+
+- fix: streak handles same-day duplicates
+
 ## 2026-03-18
 
 - fix: journal score clamps to the -10..10 range
