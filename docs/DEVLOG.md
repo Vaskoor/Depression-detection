@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-04-01
+
+- feat: weekly trend buckets improving/declining/stable
+
 ## 2026-03-25
 
 - fix: streak handles same-day duplicates
