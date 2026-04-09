@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-04-09
+
+- feat: severity bands include the major-depression threshold flag
+
 ## 2026-04-01
 
 - feat: weekly trend buckets improving/declining/stable
