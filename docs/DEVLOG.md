@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-04-16
+
+- fix: AUC guards for single-class inputs
+
 ## 2026-04-09
 
 - feat: severity bands include the major-depression threshold flag
