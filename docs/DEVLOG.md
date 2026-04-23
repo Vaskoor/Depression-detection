@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-04-23
+
+- chore: journal dashboard truncates long entries
+
 ## 2026-04-16
 
 - fix: AUC guards for single-class inputs
