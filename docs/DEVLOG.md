@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-05-05
+
+- docs: README testing instructions
+
 ## 2026-04-23
 
 - chore: journal dashboard truncates long entries
