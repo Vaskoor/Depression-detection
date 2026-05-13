@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-05-13
+
+- chore: CI fallback to unittest when pytest is absent
+
 ## 2026-05-05
 
 - docs: README testing instructions
