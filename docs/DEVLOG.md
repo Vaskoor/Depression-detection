@@ -1,5 +1,9 @@
 # Development Log
 
+## 2026-05-21
+
+- docs: changelog finalized
+
 ## 2026-05-13
 
 - chore: CI fallback to unittest when pytest is absent
